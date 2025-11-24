@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portuguese Builder: Complete Daily Routine (Block Structure)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #fce4ec; /* Light pink background (soft contrast) */
+        }
+        
+        /* Card Sizing (Increased) */
+        .flashcard-container {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 650px; 
+            height: 450px; 
+            margin: auto;
+        }
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border-radius: 1.5rem;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 1.5rem;
+            border: 5px solid;
+            cursor: pointer;
+        }
+
+        /* FRONT CARD STYLES (Portuguese Scenario - Pink Theme) */
+        .card-front {
+            background: linear-gradient(145deg, #ffffff, #fef0f8);
+            border-color: #d81b60; /* Pink 700 */
+        }
+        /* Title for the component cards (small step) */
+        .component-title {
+            color: #4a148c; /* Dark Purple for "step" */
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        /* Title for the summary card (full sentence) */
+        .summary-title {
+            color: #d81b60; /* Pink for "summary" */
+            font-weight: 800;
+            font-size: 1.25rem;
+        }
+        .card-front .card-text-main {
+            font-size: 1.7rem;
+            font-weight: 900;
+            color: #311b92; /* Deep Indigo for PT text */
+            min-height: 80px; 
+            overflow-y: auto;
+        }
+
+        /* BACK CARD STYLES (English Translation & Explanation - Green Theme) */
+        .card-back {
+            background: radial-gradient(circle at top right, #38a169 0%, #2f855a 100%); /* Green Gradient */
+            color: white;
+            transform: rotateY(180deg);
+            border-color: #d1fae5; 
+        }
+        .back-title {
+            color: #f0fff4; 
+            font-weight: 800;
+        }
+        
+        /* Correction Text */
+        .card-back .card-text-main {
+            color: #d1fae5; 
+            font-size: 2.2rem; 
+            font-weight: 900;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.5), 0 0 20px rgba(16, 185, 129, 0.4);
+            transform: scale(1); 
+            transition: transform 0.2s ease-out;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .card-back.show-correction .card-text-main {
+             transform: scale(1.05);
+        }
+        
+        /* Explanation Section - Hidden for Component Cards, shown for Summary Cards */
+        .explanation {
+            margin-top: 1.5rem; 
+            padding: 1rem; 
+            border-top: 3px solid rgba(255, 255, 255, 0.5); 
+            font-size: 1.0rem; 
+            font-weight: 500;
+            text-align: left;
+            width: 100%;
+            color: #ebfef5; 
+            line-height: 1.4;
+            background-color: rgba(0, 0, 0, 0.3); 
+            border-radius: 0.75rem;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.4);
+            overflow-y: auto; 
+            max-height: 180px; 
+            transition: opacity 0.5s;
+        }
+        .explanation.hidden-explanation {
+            opacity: 0;
+            height: 0;
+            padding: 0 1rem;
+            margin-top: 0;
+            border-top: none;
+            visibility: hidden;
+        }
+        
+        /* Highlighted keywords/rules */
+        .explanation strong {
+            color: #fcd34d; /* Amber/Yellow for keywords */
+            font-weight: 900;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Explanation Title */
+        .explanation .font-bold {
+            display: block;
+            font-size: 1.15rem; 
+            font-weight: 900;
+            color: #fcd34d; 
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.25rem;
+            border-bottom: 2px solid #fcd34d; 
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.85; }
+            100% { opacity: 1; }
+        }
+
+        /* Typewriter Cursor Effect */
+        .typewriter-cursor {
+            border-right: 2px solid currentColor;
+            animation: blink 0.7s step-end infinite;
+        }
+        @keyframes blink {
+            from, to { border-color: transparent }
+            50% { border-color: currentColor; }
+        }
+
+        /* Navigation Buttons */
+        .navigation button {
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .navigation button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 10px rgba(0, 0, 0, 0.2);
+        }
+        .navigation button:disabled {
+            opacity: 0.4;
+            transform: none;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-pink-700">
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-pink-600 to-red-500">
+                    Portuguese Builder: Complete Daily Routine
+                </span>
+            </h1>
+            <p class="text-center text-gray-600 mt-2">
+                Build your daily routine in Portuguese, block by block! (106 Cards)
+            </p>
+            <p id="card-counter" class="text-xl font-black text-green-700 mt-4">
+                Block: ACORDAR (1/4) | Card 1 of 106
+            </p>
+        </header>
+
+        <!-- FLASHCARD COMPONENT -->
+        <div class="flashcard-container">
+            <div id="flashcard" class="flashcard">
+                <div id="card-front" class="card-face card-front shadow-lg">
+                    <p class="mb-4" id="front-title"></p>
+                    <p class="card-text-main" id="front-text"></p>
+                </div>
+                <div id="card-back" class="card-face card-back shadow-lg">
+                    <p class="text-lg back-title mb-3">ENGLISH TRANSLATION:</p>
+                    <p class="card-text-main" id="back-text"></p>
+                    <div id="explanation-container" class="explanation">
+                        <p class="font-bold mb-1 mt-3">GUIDES FOR PORTUGUESE SPEAKERS (Grammar & Common Mistakes):</p>
+                        <p id="explanation-text" class="font-normal"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NAVIGATION CONTROLS -->
+        <div class="navigation flex flex-col sm:flex-row justify-center items-center gap-4 mt-12">
+            <button id="prev-btn" class="w-full sm:w-auto px-6 py-3 bg-pink-600 text-white font-bold rounded-xl hover:bg-pink-700 transition">
+                &larr; Previous Card
+            </button>
+            <button id="flip-btn" class="w-full sm:w-auto px-10 py-4 bg-green-400 text-gray-900 font-extrabold rounded-xl shadow-2xl hover:bg-green-500 transition transform hover:scale-105">
+                Flip Card
+            </button>
+            <button id="next-btn" class="w-full sm:w-auto px-6 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition">
+                Next Card &rarr;
+            </button>
+        </div>
+
+    </div>
+
+    <footer class="mt-12 text-center text-gray-500 text-sm">
+        Adapted and Enhanced by Gemini @2025
+    </footer>
+
+    <script>
+        // Array of flashcards structured for block building
+        // FRONT: Portuguese, BACK: English
+        const flashcards = [
+            // --- BLOCK 1: WAKE UP (ACORDAR) - 4 Cards ---
+            { "block_name": "ACORDAR", "block_step": "1/4", "type": "component", 
+                "front_title": "Passo 1: Quem?", "front": "Eu", "back": "I", "explanation": null },
+            { "block_name": "ACORDAR", "block_step": "2/4", "type": "component", 
+                "front_title": "Passo 2: Ação? (Verbo Reflexivo)", "front": "acordo", "back": "wake up", "explanation": null },
+            { "block_name": "ACORDAR", "block_step": "3/4", "type": "component", 
+                "front_title": "Passo 3: Conectando a Hora", "front": "às", "back": "at", "explanation": null },
+            { "block_name": "ACORDAR", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu me acordo às seis e meia da manhã.", 
+                "back": "I wake up at 6:30 in the morning.",
+                "explanation": "GRAMMAR NOTE: The verb **'acordar'** (to wake up) can be used reflexively in Portuguese (**Eu me acordo**), though the non-reflexive form (**Eu acordo**) is also common. The English verb 'to wake up' is generally not reflexive. We use **'at'** for specific times." },
+
+            // --- BLOCK 2: I GET DRESSED (VESTIR-SE) - 4 Cards ---
+            { "block_name": "VESTIR-SE", "block_step": "1/4", "type": "component", 
+                "front_title": "Passo 1: Quem?", "front": "Eu me", "back": "I get", "explanation": null },
+            { "block_name": "VESTIR-SE", "block_step": "2/4", "type": "component", 
+                "front_title": "Passo 2: Ação?", "front": "visto", "back": "dressed", "explanation": null },
+            { "block_name": "VESTIR-SE", "block_step": "3/4", "type": "component", 
+                "front_title": "Passo 3: Acessório de Tempo", "front": "em 5 minutos", "back": "in 5 minutes", "explanation": null },
+            { "block_name": "VESTIR-SE", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu me visto em 5 minutos.", "back": "I get dressed in 5 minutes.",
+                "explanation": "The Portuguese verb **'vestir-se'** (to get dressed) is reflexive, requiring **'me'**. In English, 'get dressed' is a common idiom and does not require a reflexive pronoun. We use the preposition **'in'** to indicate the amount of time taken to complete an action." },
+            
+            // --- BLOCK 3: I BRUSH MY TEETH (ESCOVAR OS DENTES) - 4 Cards ---
+            { "block_name": "HIGIENE", "block_step": "1/4", "type": "component", 
+                "front_title": "Passo 1: Ação?", "front": "Eu escovo", "back": "I brush", "explanation": null },
+            { "block_name": "HIGIENE", "block_step": "2/4", "type": "component", 
+                "front_title": "Passo 2: A Parte do Corpo? (Artigo definido)", "front": "os dentes", "back": "my teeth", "explanation": null },
+            { "block_name": "HIGIENE", "block_step": "3/4", "type": "component", 
+                "front_title": "Passo 3: O Acessório", "front": "com pasta de dente", "back": "with toothpaste", "explanation": null },
+            { "block_name": "HIGIENE", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu escovo os dentes com pasta de dente.", 
+                "back": "I brush my teeth with toothpaste.",
+                "explanation": "CRITICAL DIFFERENCE: In Portuguese, when talking about body parts, you often use the **definite article** (**OS**) where English uses the possessive (**MY**). English requires the possessive pronoun: **'my teeth'**." },
+
+            // --- BLOCK 4: BREAKFAST (TOMAR CAFÉ) - 4 Cards ---
+            { "block_name": "REFEIÇÃO", "block_step": "1/4", "type": "component", 
+                "front_title": "Passo 1: Qual verbo usar para refeições?", "front": "Eu tomo", "back": "I have / I take", "explanation": null },
+            { "block_name": "REFEIÇÃO", "block_step": "2/4", "type": "component", 
+                "front_title": "Passo 2: A Refeição", "front": "café da manhã", "back": "breakfast", "explanation": null },
+            { "block_name": "REFEIÇÃO", "block_step": "3/4", "type": "component", 
+                "front_title": "Passo 3: A bebida", "front": "e bebo um café", "back": "and drink a coffee", "explanation": null },
+            { "block_name": "REFEIÇÃO", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu tomo café da manhã e bebo um café.", 
+                "back": "I have breakfast and drink a coffee.",
+                "explanation": "VERB **TO HAVE**: In English, we use **'to have'** for meals ('I have breakfast'). Although Portuguese uses **'tomar'** (to take) for this, using 'to take' in English for meals sounds unnatural; always use **'to have'** or **'to eat'**." },
+
+            // --- BLOCK 5: LEAVE AND COMMUTE (SAIR E IR) - 4 Cards ---
+            { "block_name": "TRANSPORTE", "block_step": "1/4", "type": "component", 
+                "front_title": "Passo 1: Ação de Sair", "front": "Eu saio", "back": "I leave", "explanation": null },
+            { "block_name": "TRANSPORTE", "block_step": "2/4", "type": "component", 
+                "front_title": "Passo 2: O Destino", "front": "para o trabalho", "back": "for work / to work", "explanation": null },
+            { "block_name": "TRANSPORTE", "block_step": "3/4", "type": "component", 
+                "front_title": "Passo 3: O Meio de Transporte", "front": "de metrô", "back": "by subway", "explanation": null },
+            { "block_name": "TRANSPORTE", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu saio de casa e vou para o trabalho de metrô.", 
+                "back": "I leave the house and I go to work by subway.",
+                "explanation": "PREPOSITION FOR TRANSPORT: Portuguese uses **'DE'** for transportation methods (**de metrô**). English almost always uses **'BY'** (**by subway/car/bus**). Use **'TO'** or **'FOR'** to indicate direction (**to work**)." },
+
+            // --- BLOCK 6: ARRIVE AND START (CHEGAR E COMEÇAR) - 4 Cards ---
+            { "block_name": "TRABALHO", "block_step": "1/4", "type": "component", 
+                "front_title": "Passo 1: Ação de Chegar", "front": "Eu chego", "back": "I arrive", "explanation": null },
+            { "block_name": "TRABALHO", "block_step": "2/4", "type": "component", 
+                "front_title": "Passo 2: A Ação Imediata", "front": "e começo", "back": "and start", "explanation": null },
+            { "block_name": "TRABALHO", "block_step": "3/4", "type": "component", 
+                "front_title": "Passo 3: A Tarefa (Gerúndio)", "front": "a trabalhar imediatamente.", "back": "working immediately.", "explanation": null },
+            { "block_name": "TRABALHO", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu chego e começo a trabalhar imediatamente.", 
+                "back": "I arrive and I start working immediately.",
+                "explanation": "VERB FOLLOWED BY GERUND: In Portuguese, **'começar'** is often followed by **'A'** + infinitive. In English, **'to start'** is frequently followed by the **Gerund** (**-ING** form): **'start working'**." },
+            
+            // --- BLOCK 7: HOUSEHOLD CHORES I - 4 Cards ---
+            { "block_name": "CASA I", "block_step": "1/4", "type": "component", 
+                "front_title": "Passo 1: Ação (Fazer)", "front": "Eu arrumo", "back": "I make / I tidy", "explanation": null },
+            { "block_name": "CASA I", "block_step": "2/4", "type": "component", 
+                "front_title": "Passo 2: O que é arrumado?", "front": "minha cama", "back": "my bed", "explanation": null },
+            { "block_name": "CASA I", "block_step": "3/4", "type": "component", 
+                "front_title": "Passo 3: Organizar Outra Coisa", "front": "e organizo a sala", "back": "and tidy up the living room", "explanation": null },
+            { "block_name": "CASA I", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu arrumo a minha cama e organizo a sala de estar.", 
+                "back": "I make my bed and tidy up the living room.",
+                "explanation": "**Make the bed** is the standard English idiom, not 'tidy' the bed. **Tidy up** is a common phrasal verb used for organizing a room or space (**tidy up the living room**)." },
+
+            // --- BLOCK 8: WINDOWS AND DOORS - 4 Cards ---
+            { "block_name": "ABRIR/FECHAR", "block_step": "1/4", "type": "component", 
+                "front_title": "Passo 1: Ação de Abrir", "front": "Eu abro", "back": "I open", "explanation": null },
+            { "block_name": "ABRIR/FECHAR", "block_step": "2/4", "type": "component", 
+                "front_title": "Passo 2: O que é aberto? (Plural)", "front": "as cortinas", "back": "the curtains", "explanation": null },
+            { "block_name": "ABRIR/FECHAR", "block_step": "3/4", "type": "component", 
+                "front_title": "Passo 3: Ação de Fechar", "front": "Eu fecho a janela.", "back": "I close the window.", "explanation": null },
+            { "block_name": "ABRIR/FECHAR", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu abro as cortinas, a porta e fecho a janela.", 
+                "back": "I open the curtains, the door, and close the window.",
+                "explanation": "SIMPLE TENSES: These sentences use the simple present tense (I open, I close), common for describing routine actions in English. Note that 'curtains' is a plural noun." },
+
+            // --- BLOCK 9: FAMILY AND SPIRITUAL ROUTINE - 4 Cards ---
+            { "block_name": "FAMÍLIA", "block_step": "1/4", "type": "component", 
+                "front_title": "Passo 1: Acordar alguém (Não-reflexivo)", "front": "Eu acordo", "back": "I wake up", "explanation": null },
+            { "block_name": "FAMÍLIA", "block_step": "2/4", "type": "component", 
+                "front_title": "Passo 2: Quem é acordado?", "front": "os meus filhos", "back": "my children", "explanation": null },
+            { "block_name": "FAMÍLIA", "block_step": "3/4", "type": "component", 
+                "front_title": "Passo 3: Ação (Falar)", "front": "e faço uma oração", "back": "and say a prayer", "explanation": null },
+            { "block_name": "FAMÍLIA", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu acordo os meus filhos e faço uma oração matinal.", 
+                "back": "I wake up my children and say a morning prayer.",
+                "explanation": "USAGE OF **MY**: English requires the possessive pronoun **'my'** before 'children' (**my children**) to show ownership or relationship, unlike in some Portuguese contexts where the definite article is sufficient." },
+
+            // --- BLOCK 10: DOING AND LISTENING - 4 Cards ---
+            { "block_name": "AÇÕES MÚLTIPLAS", "block_step": "1/4", "type": "component", 
+                "front_title": "Passo 1: Ação de Cozinhar", "front": "Eu preparo o café", "back": "I prepare breakfast", "explanation": null },
+            { "block_name": "AÇÕES MÚLTIPLAS", "block_step": "2/4", "type": "component", 
+                "front_title": "Ação Simultânea (Gerúndio)", "front": "enquanto escuto", "back": "while listening to", "explanation": null },
+            { "block_name": "AÇÕES MÚLTIPLAS", "block_step": "3/4", "type": "component", 
+                "front_title": "Passo 3: O que é escutado?", "front": "as notícias", "back": "the news", "explanation": null },
+            { "block_name": "AÇÕES MÚLTIPLAS", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu preparo o café da manhã enquanto escuto as notícias.", 
+                "back": "I prepare breakfast while listening to the news.",
+                "explanation": "PREPOSITION WITH LISTENING: The English verb **'to listen'** almost always requires the preposition **'to'** immediately following it: **'listening to the news'**. The structure 'while + Gerund' is equivalent to 'enquanto + present tense verb'." },
+
+            // --- BLOCK 11: BREAKFAST VOCABULARY (FRUITS) - 4 Cards ---
+            { "block_name": "VOCAB: FRUTAS", "block_step": "1/4", "type": "component", 
+                "front_title": "Frutas Masculinas", "front": "Um kiwi, um limão", "back": "A kiwi, a lemon", "explanation": null },
+            { "block_name": "VOCAB: FRUTAS", "block_step": "2/4", "type": "component", 
+                "front_title": "Frutas Femininas", "front": "Uma laranja, uma maçã", "back": "An orange, an apple", "explanation": null },
+            { "block_name": "VOCAB: FRUTAS", "block_step": "3/4", "type": "component", 
+                "front_title": "Frutas Exóticas", "front": "Uma manga, um abacaxi", "back": "A mango, a pineapple", "explanation": null },
+            { "block_name": "VOCAB: FRUTAS", "block_step": "4/4", "type": "summary", 
+                "front_title": "Lista Completa de Frutas Matinais:", "front": "Laranja, Maçã, Banana, Manga, Morango, Mirtilo, Abacaxi.", 
+                "back": "Orange, Apple, Banana, Mango, Strawberry, Blueberry, Pineapple.",
+                "explanation": "INDEFINITE ARTICLES: English uses **'A'** before words starting with a consonant sound, and **'AN'** before words starting with a vowel sound: **an orange**, **a banana**. This is simpler than Portuguese gendered articles (**um/uma**)." },
+
+            // --- BLOCK 12: FOOD VOCABULARY - 4 Cards ---
+            { "block_name": "VOCAB: COMIDA", "block_step": "1/4", "type": "component", 
+                "front_title": "Preparações com Ovos", "front": "Ovo mexido, Ovo frito", "back": "Scrambled egg, Fried egg", "explanation": null },
+            { "block_name": "VOCAB: COMIDA", "block_step": "2/4", "type": "component", 
+                "front_title": "Bebidas Matinais", "front": "Leite, Suco de Laranja", "back": "Milk, Orange Juice", "explanation": null },
+            { "block_name": "VOCAB: COMIDA", "block_step": "3/4", "type": "component", 
+                "front_title": "Cereais", "front": "Chocolate em pó, Flocos de Aveia", "back": "Chocolate powder, Oatmeal", "explanation": null },
+            { "block_name": "VOCAB: COMIDA", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu preparo mingau de aveia e bebo leite com chocolate.", 
+                "back": "I prepare oatmeal (porridge) and I drink chocolate milk.",
+                "explanation": "FOOD VOCABULARY: **Mingau de aveia** translates directly to **oatmeal** or **porridge**. English generally uses simple nouns for drinks: **chocolate milk**." },
+                
+            // --- BLOCK 13: BREAKFAST CULTURE - 2 Cards (Vocabulary and Context) ---
+            { "block_name": "CULTURA", "block_step": "1/2", "type": "component", 
+                "front_title": "Pães e Doces", "front": "Pão francês, pão de queijo, bolo", "back": "French bread, cheese bread, cake", "explanation": null },
+            { "block_name": "CULTURA", "block_step": "2/2", "type": "summary", 
+                "front_title": "Cafés da Manhã Nacionais: O que as pessoas comem?", 
+                "front": "Brasil (Pão de queijo), Estados Unidos (Panquecas), Portugal (Pão e café).", 
+                "back": "In Brazil, people eat Pão de queijo. In the United States, people eat pancakes. In Portugal, people have bread and coffee.",
+                "explanation": "CULTURAL NOTE: The Portuguese use of **'o'** (the) is often unnecessary in English descriptions of general items (**bread and coffee** rather than 'the bread and the coffee')." },
+
+            // --- BLOCK 14: HYGIENE II (TOMAR BANHO / PENTEAR) - 4 Cards ---
+            { "block_name": "HIGIENE II", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação Reflexiva", "front": "Eu tomo banho", "back": "I take a shower", "explanation": null },
+            { "block_name": "HIGIENE II", "block_step": "2/4", "type": "component", 
+                "front_title": "Ação Imediata", "front": "Eu abro a geladeira", "back": "I open the fridge", "explanation": null },
+            { "block_name": "HIGIENE II", "block_step": "3/4", "type": "component", 
+                "front_title": "Ação Contrastante", "front": "e fecho a geladeira", "back": "and close the fridge", "explanation": null },
+            { "block_name": "HIGIENE II", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu tomo um banho rápido e abro e fecho a geladeira.", 
+                "back": "I take a quick shower and open and close the fridge.",
+                "explanation": "IDIOMATIC EXPRESSION: The Portuguese **'tomar banho'** translates to the English idiom **'to take a shower'** or **'to take a bath'**. **'Fridge'** is the common short form of refrigerator." },
+
+            // --- BLOCK 15: ELECTRICITY (LIGAR / DESLIGAR) - 4 Cards ---
+            { "block_name": "APARELHOS", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação (Ligar/Acender)", "front": "Eu ligo", "back": "I turn on", "explanation": null },
+            { "block_name": "APARELHOS", "block_step": "2/4", "type": "component", 
+                "front_title": "O que é ligado?", "front": "a luz e o gás", "back": "the light and the gas", "explanation": null },
+            { "block_name": "APARELHOS", "block_step": "3/4", "type": "component", 
+                "front_title": "Ação (Desligar)", "front": "Eu desligo a TV", "back": "I turn off the TV", "explanation": null },
+            { "block_name": "APARELHOS", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu ligo a luz e desligo a televisão.", 
+                "back": "I turn on the light and turn off the television.",
+                "explanation": "PHRASAL VERBS: English uses the phrasal verbs **'turn on'** and **'turn off'** for electrical appliances. Unlike Portuguese, the object (the light) often goes between the verb and the particle: 'turn **the light** on' or 'turn on **the light**' (both are correct)." },
+            
+            // --- BLOCK 16: CLEANING AND DISHES - 4 Cards ---
+            { "block_name": "LIMPEZA", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação (Varrer)", "front": "Eu varro o chão", "back": "I sweep the floor", "explanation": null },
+            { "block_name": "LIMPEZA", "block_step": "2/4", "type": "component", 
+                "front_title": "Ação (Lavar Louça)", "front": "Eu lavo a louça", "back": "I wash the dishes", "explanation": null },
+            { "block_name": "LIMPEZA", "block_step": "3/4", "type": "component", 
+                "front_title": "Objeto (Torneira)", "front": "Eu abro a torneira", "back": "I turn on the tap", "explanation": null },
+            { "block_name": "LIMPEZA", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu varro o chão e lavo a louça abrindo a torneira.", 
+                "back": "I sweep the floor and wash the dishes by turning on the tap.",
+                "explanation": "VERB CHOICE: In English, for the tap, we usually say **'turn on the tap'** or **'turn on the faucet'** instead of 'open the tap' (which is a direct translation from Portuguese)." },
+
+            // --- BLOCK 17: KITCHEN AND FOOD - 4 Cards ---
+            { "block_name": "COZINHA", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação (Pegar/Tomar)", "front": "Eu pego um copo", "back": "I grab a glass", "explanation": null },
+            { "block_name": "COZINHA", "block_step": "2/4", "type": "component", 
+                "front_title": "Objetos (Comida)", "front": "e um prato", "back": "and a plate", "explanation": null },
+            { "block_name": "COZINHA", "block_step": "3/4", "type": "component", 
+                "front_title": "Ação (Mexer)", "front": "Eu misturo a comida", "back": "I stir the food", "explanation": null },
+            { "block_name": "COZINHA", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu pego um copo e um prato e misturo a comida.", 
+                "back": "I grab a glass and a plate and I stir the food.",
+                "explanation": "WORD CHOICE: **'Grab'** is a very informal word for 'pegar' in the sense of quickly taking something. **'Stir'** means to mix ingredients, especially while cooking or preparing drinks." },
+
+            // --- BLOCK 18: COMMUNICATION - 4 Cards ---
+            { "block_name": "COMUNICAÇÃO", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação (Ligar para alguém)", "front": "Eu ligo para", "back": "I call", "explanation": null },
+            { "block_name": "COMUNICAÇÃO", "block_step": "2/4", "type": "component", 
+                "front_title": "Objeto da Ação", "front": "minha mãe", "back": "my mother", "explanation": null },
+            { "block_name": "COMUNICAÇÃO", "block_step": "3/4", "type": "component", 
+                "front_title": "Ação (Responder)", "front": "Eu respondo às minhas", "back": "I reply to my", "explanation": null },
+            { "block_name": "COMUNICAÇÃO", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu ligo para minha mãe e respondo às minhas mensagens.", 
+                "back": "I call my mother and I reply to my messages.",
+                "explanation": "DIRECT OBJECT: The English verb **'to call'** is a direct transitive verb, meaning no preposition is needed (I call **my mother**). In Portuguese, 'ligar **para**' is common." },
+            
+            // --- BLOCK 19: MEAL III (PARTITIVOS) - 4 Cards ---
+            { "block_name": "REFEIÇÃO III", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação (Passar/Espalhar)", "front": "Eu passo (manteiga)", "back": "I spread (butter)", "explanation": null },
+            { "block_name": "REFEIÇÃO III", "block_step": "2/4", "type": "component", 
+                "front_title": "O que é passado?", "front": "o pão", "back": "the bread", "explanation": null },
+            { "block_name": "REFEIÇÃO III", "block_step": "3/4", "type": "component", 
+                "front_title": "Ação (Beber)", "front": "Eu bebo água", "back": "I drink water", "explanation": null },
+            { "block_name": "REFEIÇÃO III", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu passo a manteiga no pão e bebo água.", 
+                "back": "I spread the butter on the bread and drink water.",
+                "explanation": "PREPOSITIONS: When spreading something, English uses the preposition **'on'** or **'onto'** to indicate the surface: **'spread the butter on the bread'**." },
+
+            // --- BLOCK 20: BAKERY (PADARIA) - 4 Cards ---
+            { "block_name": "PADARIA", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação de Ir e Comprar", "front": "Eu vou à padaria", "back": "I go to the bakery", "explanation": null },
+            { "block_name": "PADARIA", "block_step": "2/4", "type": "component", 
+                "front_title": "O Acessório", "front": "no final da rua", "back": "at the end of the street", "explanation": null },
+            { "block_name": "PADARIA", "block_step": "3/4", "type": "component", 
+                "front_title": "A Compra", "front": "Eu compro 3 pães", "back": "I buy 3 breads", "explanation": null },
+            { "block_name": "PADARIA", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu vou à padaria comprar três pães para mim e para o meu filho.", 
+                "back": "I go to the bakery to buy three breads for myself and my son.",
+                "explanation": "VERB-TO-VERB CONNECTION: In English, two verbs often connect using **'to + infinitive'** to show purpose: **'go to the bakery TO buy'**." },
+
+            // --- BLOCK 21: LIKES AND EXERCISE - 4 Cards ---
+            { "block_name": "GOSTOS/EXERCÍCIOS", "block_step": "1/4", "type": "component", 
+                "front_title": "Gosto (Ligeiro)", "front": "Eu gosto de bolos", "back": "I like cakes", "explanation": null },
+            { "block_name": "GOSTOS/EXERCÍCIOS", "block_step": "2/4", "type": "component", 
+                "front_title": "Gosto (Forte)", "front": "Eu amo doces", "back": "I love sweets", "explanation": null },
+            { "block_name": "GOSTOS/EXERCÍCIOS", "block_step": "3/4", "type": "component", 
+                "front_title": "Ação (Correr/Fazer)", "front": "Eu faço cooper no parque", "back": "I go jogging in the park", "explanation": null },
+            { "block_name": "GOSTOS/EXERCÍCIOS", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu gosto de bolos, mas eu vou correr ou ir para a academia.", 
+                "back": "I like cakes, but I go running or go to the gym.",
+                "explanation": "VERB **TO LIKE**: In English, **'like'** does not require the preposition 'de' like in Portuguese. **'Go running'** is a common structure for expressing exercise activities (Go + Gerund)." },
+
+            // --- BLOCK 22: MEDIA AND READING - 4 Cards ---
+            { "block_name": "MÍDIA", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação (Ler)", "front": "Eu leio as notícias", "back": "I read the news", "explanation": null },
+            { "block_name": "MÍDIA", "block_step": "2/4", "type": "component", 
+                "front_title": "Onde?", "front": "no meu telefone", "back": "on my phone", "explanation": null },
+            { "block_name": "MÍDIA", "block_step": "3/4", "type": "component", 
+                "front_title": "Ação (Ver)", "front": "Eu vejo as mensagens de texto", "back": "I see the text messages", "explanation": null },
+            { "block_name": "MÍDIA", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu leio as notícias e respondo às mensagens no meu celular.", 
+                "back": "I read the news and reply to texts on my mobile.",
+                "explanation": "DEVICE PREPOSITION: English uses **'on'** for communication and reading on devices: **'on my phone'**, **'on the computer'**. **'Texts'** is the common short form for text messages." },
+
+            // --- BLOCK 23: PREPARING TO LEAVE - 4 Cards ---
+            { "block_name": "PREPARAÇÕES", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação (Preparar)", "front": "Eu preparo o almoço embalado", "back": "I prepare the packed lunch", "explanation": null },
+            { "block_name": "PREPARAÇÕES", "block_step": "2/4", "type": "component", 
+                "front_title": "Ação (Servir/Despejar)", "front": "Eu despejo o café", "back": "I pour the coffee", "explanation": null },
+            { "block_name": "PREPARAÇÕES", "block_step": "3/4", "type": "component", 
+                "front_title": "Objeto (Recipiente)", "front": "na garrafa térmica", "back": "into the thermos bottle", "explanation": null },
+            { "block_name": "PREPARAÇÕES", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu preparo o almoço da minha esposa e despejo o café na térmica.", 
+                "back": "I prepare my wife's lunch and pour the coffee into the thermos.",
+                "explanation": "PREPOSITION **INTO**: The preposition **'into'** is often used in English to denote movement **inside** a container, which is more specific than just **'in'** or **'na'**." },
+
+            // --- BLOCK 24: TIDYING UP BEFORE LEAVING - 4 Cards ---
+            { "block_name": "ORGANIZAÇÃO", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação (Limpar)", "front": "Eu limpo o balcão", "back": "I clean the counter", "explanation": null },
+            { "block_name": "ORGANIZAÇÃO", "block_step": "2/4", "type": "component", 
+                "front_title": "Ação (Arrumar Mala)", "front": "Eu arrumo minha bolsa", "back": "I pack my bag", "explanation": null },
+            { "block_name": "ORGANIZAÇÃO", "block_step": "3/4", "type": "component", 
+                "front_title": "Ação (Vestir Alguém)", "front": "Eu visto os", "back": "I dress the", "explanation": null },
+            { "block_name": "ORGANIZAÇÃO", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu limpo o balcão, arrumo minha bolsa e visto as crianças.", 
+                "back": "I clean the counter, pack my bag, and dress the children.",
+                "explanation": "VERB **TO PACK**: The expression **'pack my bag'** is the natural way to say 'arrumar minha bolsa/mochila' in English." },
+
+            // --- BLOCK 25: FINAL EXIT AND TRANSPORT - 4 Cards ---
+            { "block_name": "TRANSPORTE III", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação (Sair de casa)", "front": "Eu saio de casa", "back": "I leave the house", "explanation": null },
+            { "block_name": "TRANSPORTE III", "block_step": "2/4", "type": "component", 
+                "front_title": "Ação (Deixar Alguém)", "front": "Eu deixo os meus filhos", "back": "I drop off my children", "explanation": null },
+            { "block_name": "TRANSPORTE III", "block_step": "3/4", "type": "component", 
+                "front_title": "O Destino", "front": "na escola", "back": "at school", "explanation": null },
+            { "block_name": "TRANSPORTE III", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu saio às 7:45, levo minha esposa e deixo as crianças na escola.", 
+                "back": "I leave at 7:45, take my wife, and drop the children off at school.",
+                "explanation": "PHRASAL VERB: **'Drop off'** is the specific phrasal verb used when taking someone somewhere and leaving them there (like at school or work). We use **'at'** for the location." },
+
+            // --- BLOCK 26: HOSPITAL - 4 Cards ---
+            { "block_name": "DESTINOS", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação (Levar Alguém)", "front": "Eu levo minha esposa", "back": "I take my wife", "explanation": null },
+            { "block_name": "DESTINOS", "block_step": "2/4", "type": "component", 
+                "front_title": "O Destino (Geral)", "front": "ao hospital", "back": "to the hospital", "explanation": null },
+            { "block_name": "DESTINOS", "block_step": "3/4", "type": "component", 
+                "front_title": "O Motivo", "front": "para a consulta médica dela", "back": "for her doctor's appointment", "explanation": null },
+            { "block_name": "DESTINOS", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu levo minha esposa ao hospital para a consulta dela.", 
+                "back": "I take my wife to the hospital for her appointment.",
+                "explanation": "POSSESSIVE NOUNS: English uses the **possessive form** ('s) to indicate ownership or association: **'doctor's appointment'** (a meeting belonging to the doctor)." },
+
+            // --- BLOCK 27: FINAL DEPARTURE - 4 Cards ---
+            { "block_name": "SAÍDA FINAL", "block_step": "1/4", "type": "component", 
+                "front_title": "Ação (Trancar)", "front": "Eu tranco a porta", "back": "I lock the door", "explanation": null },
+            { "block_name": "SAÍDA FINAL", "block_step": "2/4", "type": "component", 
+                "front_title": "Ação (Chamar)", "front": "Eu chamo o elevador", "back": "I call the elevator", "explanation": null },
+            { "block_name": "SAÍDA FINAL", "block_step": "3/4", "type": "component", 
+                "front_title": "Ação (Apertar)", "front": "Eu entro e aperto o botão", "back": "I get in and press the button", "explanation": null },
+            { "block_name": "SAÍDA FINAL", "block_step": "4/4", "type": "summary", 
+                "front_title": "A Frase Completa:", "front": "Eu tranco a porta, pego o elevador e vou para a garagem.", 
+                "back": "I lock the door, take the elevator, and go to the garage.",
+                "explanation": "VERB **TO PRESS**: The verb for operating a button or switch is **'to press'** in English. **'Elevator'** is the standard term in American English, while 'lift' is used in British English." },
+        ];
+
+        let currentCardIndex = 0;
+        const totalCards = flashcards.length;
+
+        // DOM elements
+        const flashcardElement = document.getElementById('flashcard');
+        const cardBackElement = document.getElementById('card-back');
+        const cardCounterElement = document.getElementById('card-counter');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const flipBtn = document.getElementById('flip-btn');
+        
+        // Text elements
+        const frontTitleElement = document.getElementById('front-title');
+        const frontTextElement = document.getElementById('front-text');
+        const backTextElement = document.getElementById('back-text');
+        const explanationContainer = document.getElementById('explanation-container');
+        const explanationElement = document.getElementById('explanation-text');
+
+        // --- Typing Effect Function ---
+        let typingTimeout;
+
+        function typeText(element, text, speed = 35) {
+            clearTimeout(typingTimeout);
+            
+            // Check if the element exists and is the main text area for animation
+            if (element.id !== 'front-text' && element.id !== 'back-text') {
+                 element.innerHTML = text;
+                 return;
+            }
+
+            element.innerHTML = `<span id="${element.id}-typed"></span><span class="typewriter-cursor"></span>`;
+            const typedSpan = document.getElementById(`${element.id}-typed`);
+            
+            let i = 0;
+            const typing = () => {
+                if (i < text.length) {
+                    typedSpan.textContent += text.charAt(i);
+                    i++;
+                    typingTimeout = setTimeout(typing, speed);
+                } else {
+                    const cursor = element.querySelector('.typewriter-cursor');
+                    if(cursor) cursor.remove();
+                    
+                    if (element.id === 'back-text') {
+                        cardBackElement.classList.add('show-correction');
+                    }
+                }
+            };
+            typing();
+        }
+        
+        function instantSetText(element, text) {
+            element.innerHTML = text; 
+            const cursor = element.querySelector('.typewriter-cursor');
+            if(cursor) cursor.remove();
+        }
+
+        // --- Functions ---
+
+        function updateCardDisplay() {
+            clearTimeout(typingTimeout);
+            const card = flashcards[currentCardIndex];
+            
+            // Clear all text immediately
+            instantSetText(frontTextElement, '');
+            instantSetText(backTextElement, '');
+            instantSetText(explanationElement, '');
+            
+            // Unflip and reset visual effects
+            flashcardElement.classList.remove('flipped');
+            cardBackElement.classList.remove('show-correction');
+
+            // Set Front Title (changes based on card type)
+            if (card.type === 'summary') {
+                frontTitleElement.className = 'summary-title mb-4';
+            } else {
+                frontTitleElement.className = 'component-title mb-4';
+            }
+            instantSetText(frontTitleElement, card.front_title);
+
+            // Hide/Show Explanation Container
+            if (card.type === 'summary') {
+                explanationContainer.classList.remove('hidden-explanation');
+                // The explanation text itself will be set upon flipping
+            } else {
+                explanationContainer.classList.add('hidden-explanation');
+            }
+
+            
+            // Type out the question on the front face
+            typeText(frontTextElement, card.front);
+
+            // Update counter
+            cardCounterElement.textContent = `Block: ${card.block_name} (${card.block_step}) | Card ${currentCardIndex + 1} of ${totalCards}`;
+            
+            // Update navigation button states
+            prevBtn.disabled = currentCardIndex === 0;
+            nextBtn.disabled = currentCardIndex === totalCards - 1;
+        }
+
+        function flipCard() {
+            clearTimeout(typingTimeout);
+
+            // Toggle the flip class
+            flashcardElement.classList.toggle('flipped');
+
+            if (flashcardElement.classList.contains('flipped')) {
+                // When flipped to the back, reveal content
+                const card = flashcards[currentCardIndex];
+                
+                // Set explanation text only if it's a summary card
+                if (card.type === 'summary') {
+                    instantSetText(explanationElement, card.explanation);
+                }
+
+                // Type out the correction (English answer)
+                typeText(backTextElement, card.back, 30);
+                
+            } else {
+                // When flipped back to the front
+                cardBackElement.classList.remove('show-correction');
+                // Re-type the question
+                updateCardDisplay();
+            }
+        }
+
+        function goToNextCard() {
+            if (currentCardIndex < totalCards - 1) {
+                currentCardIndex++;
+                updateCardDisplay();
+            }
+        }
+
+        function goToPrevCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                updateCardDisplay();
+            }
+        }
+
+        // --- Event Listeners ---
+
+        window.onload = function() {
+            updateCardDisplay();
+            
+            // Click card to flip
+            flashcardElement.addEventListener('click', flipCard);
+            
+            // Button controls
+            flipBtn.addEventListener('click', flipCard);
+            nextBtn.addEventListener('click', goToNextCard);
+            prevBtn.addEventListener('click', goToPrevCard);
+        };
+    </script>
+</body>
+</html>
